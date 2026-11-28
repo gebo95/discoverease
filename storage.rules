@@ -39,5 +39,19 @@ service firebase.storage {
       allow read: if true;
       allow write: if false;
     }
+
+    // Photos for places an admin adds directly (no business behind them).
+    // Same limits as owner uploads; never overwritten.
+    match /public/admin/{placeId}/{fileName} {
+      allow read: if true;
+      allow create: if resource == null
+        && isAdmin()
+        && fileName.matches('[A-Za-z0-9_-]{1,80}[.](jpg|jpeg|png|webp)')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
   }
 }

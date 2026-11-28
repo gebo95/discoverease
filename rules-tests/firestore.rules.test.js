@@ -415,6 +415,16 @@ test('the public catalog shows only published entries and only admins can write 
   await assertFails(deleteDoc(doc(asUser('biz-1'), 'catalog/live')));
 });
 
+test('admins can read draft catalog entries (admin-added places) but nobody else can', async () => {
+  await seed(async (db) => {
+    await setDoc(doc(db, 'catalog/draft-place'), { status: 'draft', source: 'admin', title: 'Draft place' });
+  });
+  await assertSucceeds(getDoc(doc(asAdmin(), 'catalog/draft-place')));
+  await assertFails(getDoc(doc(asUser('biz-1'), 'catalog/draft-place')));
+  await assertFails(getDoc(doc(signedOut(), 'catalog/draft-place')));
+  await assertFails(setDoc(doc(asUser('biz-1'), 'catalog/draft-place'), { status: 'published' }));
+});
+
 // ----------------------------------------------------------------- analytics
 
 test('analytics are readable by the owning business and admins, and never writable by clients', async () => {

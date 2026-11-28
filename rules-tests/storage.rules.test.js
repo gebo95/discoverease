@@ -115,3 +115,18 @@ test('rules fail closed when the business document does not exist', async () => 
   await assertFails(uploadBytes(ref(asUser('ghost'), 'pending/ghost/exp-2/a1.png'), bytes(100), png));
   await assertFails(getBytes(ref(asUser('ghost'), 'pending/ghost/exp-1/a1.png')));
 });
+
+test('only admins can upload photos for admin-added places, and everyone can see them', async () => {
+  const admin = asUser('admin-1', { admin: true });
+  const file = 'public/admin/place-1/a1.png';
+  await assertSucceeds(uploadBytes(ref(admin, file), bytes(100), png));
+  await assertSucceeds(getBytes(ref(signedOut(), file)));
+  await assertFails(uploadBytes(ref(asUser('biz-1'), 'public/admin/place-1/a2.png'), bytes(100), png));
+  await assertFails(uploadBytes(ref(signedOut(), 'public/admin/place-1/a3.png'), bytes(100), png));
+  // Same limits as owner uploads, and never overwritten.
+  await assertFails(uploadBytes(ref(admin, 'public/admin/place-1/big.png'), bytes(5 * 1024 * 1024 + 1), png));
+  await assertFails(uploadBytes(ref(admin, 'public/admin/place-1/a4.png'), bytes(100), { contentType: 'text/html' }));
+  await assertFails(uploadBytes(ref(admin, file), bytes(50), png));
+  await assertFails(deleteObject(ref(asUser('biz-1'), file)));
+  await assertSucceeds(deleteObject(ref(admin, file)));
+});

@@ -7,6 +7,7 @@ import '../../../services/experience_photo_service.dart';
 import '../../../services/firebase_admin_review_service.dart';
 import '../../../shared/utils/photo_files.dart';
 import 'admin_claims_page.dart';
+import 'admin_places_page.dart';
 import 'admin_plans_page.dart';
 
 class AdminReviewPage extends StatefulWidget {
@@ -39,6 +40,14 @@ class _AdminReviewPageState extends State<AdminReviewPage> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const AdminClaimsPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Places',
+            icon: const Icon(Icons.place_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminPlacesPage()),
             ),
           ),
           IconButton(

@@ -74,3 +74,5 @@ Email-code claiming, help requests and admin review are built (see
 docs/18_Claim_Business_V1.md). Next: SMS/WhatsApp codes, then the Claim and
 ownership admin tools (update contact, revoke ownership, audit log, notify the
 old contact).
+
+- Admin-added places + Nassau starter drafts: built (docs/19_Admin_Places_V1.md). Next: WhatsApp/Instagram buttons, simple business stats.
