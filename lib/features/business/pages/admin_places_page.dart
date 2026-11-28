@@ -146,6 +146,8 @@ class _AdminPlaceEditorState extends State<AdminPlaceEditor> {
   final _title = TextEditingController();
   final _address = TextEditingController();
   final _phone = TextEditingController();
+  final _whatsapp = TextEditingController();
+  final _instagram = TextEditingController();
   final _website = TextEditingController();
   final _hours = TextEditingController();
   final _description = TextEditingController();
@@ -175,6 +177,8 @@ class _AdminPlaceEditorState extends State<AdminPlaceEditor> {
       _title.text = place.title;
       _address.text = place.address;
       _phone.text = place.phone;
+      _whatsapp.text = place.whatsapp;
+      _instagram.text = place.instagram;
       _website.text = place.website;
       _hours.text = place.hours;
       _description.text = place.description;
@@ -196,7 +200,7 @@ class _AdminPlaceEditorState extends State<AdminPlaceEditor> {
 
   @override
   void dispose() {
-    for (final c in [_title, _address, _phone, _website, _hours, _description, _why, _lat, _lng]) {
+    for (final c in [_title, _address, _phone, _whatsapp, _instagram, _website, _hours, _description, _why, _lat, _lng]) {
       c.dispose();
     }
     super.dispose();
@@ -230,6 +234,8 @@ class _AdminPlaceEditorState extends State<AdminPlaceEditor> {
       location: area?.name ?? destination.name,
       address: _address.text,
       phone: _phone.text,
+      whatsapp: _whatsapp.text,
+      instagram: _instagram.text,
       website: _website.text,
       hours: _hours.text,
       price: _price,
@@ -495,6 +501,21 @@ class _AdminPlaceEditorState extends State<AdminPlaceEditor> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(labelText: 'Phone'),
+            ),
+            TextField(
+              controller: _whatsapp,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'WhatsApp (with country code)',
+                hintText: '+1 242 555 1234',
+              ),
+            ),
+            TextField(
+              controller: _instagram,
+              decoration: const InputDecoration(
+                labelText: 'Instagram',
+                hintText: '@yourplace or profile link',
+              ),
             ),
             TextField(
               controller: _website,

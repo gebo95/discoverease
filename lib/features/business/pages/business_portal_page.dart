@@ -17,6 +17,7 @@ import '../../../repositories/destination_repository.dart';
 import '../../../services/experience_photo_service.dart';
 import '../../../services/firebase_business_service.dart';
 import '../../../services/firebase_engagement_service.dart';
+import '../../../shared/utils/contact_links.dart';
 import '../../../shared/utils/photo_files.dart';
 import '../../../shared/utils/web_link.dart';
 import '../../../models/business_plan.dart';
@@ -561,7 +562,9 @@ class _BusinessPerformanceSectionState extends State<_BusinessPerformanceSection
     children: [
       Text('Performance', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 4),
-      const Text('Counts are from recorded in-app activity.'),
+      const Text(
+        'Counts are from in-app activity. Each person is counted once per day for each action.',
+      ),
       const SizedBox(height: 12),
       FutureBuilder<bool>(
         future: _ready,
@@ -690,6 +693,7 @@ class _ExperiencePerformanceCard extends StatelessWidget {
                   _MetricPill(label: 'Likes', value: summary.likes),
                   _MetricPill(label: 'Shares', value: summary.shares),
                   _MetricPill(label: 'Saves', value: summary.saves),
+                  _MetricPill(label: 'Contact taps', value: summary.contactTaps),
                   StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                     stream: service.watchAnalyticsSummary(
                       businessId: businessId,
@@ -705,6 +709,26 @@ class _ExperiencePerformanceCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (summary.contactTaps > 0) ...[
+                const SizedBox(height: 10),
+                Text('Taps on your buttons', style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tap in [
+                      ('Directions', summary.directionsTaps),
+                      ('Phone', summary.phoneTaps),
+                      ('Website', summary.websiteTaps),
+                      ('Booking', summary.bookingTaps),
+                      ('WhatsApp', summary.whatsappTaps),
+                      ('Instagram', summary.instagramTaps),
+                    ])
+                      if (tap.$2 > 0) _MetricPill(label: tap.$1, value: tap.$2),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -759,6 +783,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
   final _bookingUrl = TextEditingController();
   final _hours = TextEditingController();
   final _schedule = TextEditingController();
+  final _whatsapp = TextEditingController();
+  final _instagram = TextEditingController();
   String _category = 'Activities';
   Destination? _destination;
   bool _busy = false;
@@ -804,6 +830,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
       _bookingUrl.text = source.bookingUrl;
       _hours.text = source.hours;
       _schedule.text = source.schedule;
+      _whatsapp.text = source.whatsapp;
+      _instagram.text = source.instagram;
       _category = source.category;
     }
   }
@@ -820,6 +848,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
     _bookingUrl.dispose();
     _hours.dispose();
     _schedule.dispose();
+    _whatsapp.dispose();
+    _instagram.dispose();
     super.dispose();
   }
 
@@ -963,6 +993,17 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
               keyboardType: TextInputType.url,
               validator: _linkValidator,
             ),
+            _plainField(
+              _whatsapp,
+              'WhatsApp number (with country code, e.g. +1 242 555 1234)',
+              keyboardType: TextInputType.phone,
+              validator: _whatsappValidator,
+            ),
+            _plainField(
+              _instagram,
+              'Instagram (@handle or link)',
+              validator: _instagramValidator,
+            ),
             HoursField(
               initialText: _hours.text,
               onChanged: (text) => _hours.text = text,
@@ -1042,6 +1083,20 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
       return null;
     }
     return 'Enter a full web address, for example https://example.com.';
+  }
+
+  String? _whatsappValidator(String? value) {
+    if (value == null || value.trim().isEmpty || isValidWhatsapp(value)) {
+      return null;
+    }
+    return 'Enter the number with its country code, for example +1 242 555 1234.';
+  }
+
+  String? _instagramValidator(String? value) {
+    if (value == null || value.trim().isEmpty || isValidInstagram(value)) {
+      return null;
+    }
+    return 'Enter an Instagram handle like @yourplace, or your profile link.';
   }
 
   String? Function(String?) _maxLength(int limit) =>
@@ -1136,6 +1191,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
           latitude: _latitude,
           longitude: _longitude,
           highlight: _highlight,
+          whatsapp: _whatsapp.text,
+          instagram: _instagram.text,
           id: _experienceId,
         );
       } else if (existing.status == 'published') {
@@ -1162,6 +1219,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
           latitude: _latitude,
           longitude: _longitude,
           highlight: _highlight,
+          whatsapp: _whatsapp.text,
+          instagram: _instagram.text,
         ).normalized();
         // Choosing a different cover among photos that are already approved
         // takes effect right away; it never goes through review.
@@ -1225,6 +1284,8 @@ class _BusinessExperienceFormPageState extends State<BusinessExperienceFormPage>
             latitude: _latitude,
             longitude: _longitude,
             highlight: _highlight,
+            whatsapp: _whatsapp.text,
+            instagram: _instagram.text,
           ),
         );
       }

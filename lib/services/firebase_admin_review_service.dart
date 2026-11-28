@@ -162,6 +162,8 @@ class FirebaseAdminReviewService {
           'latitude': ?currentExperience.latitude,
           'longitude': ?currentExperience.longitude,
           'highlight': currentExperience.highlight,
+          'whatsapp': currentExperience.whatsapp,
+          'instagram': currentExperience.instagram,
           'pairedListingIds': <String>[],
           'continueDayIds': <String>[],
           'publishedAt': FieldValue.serverTimestamp(),

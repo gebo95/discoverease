@@ -32,6 +32,24 @@ function publishedBusinessId(listing, business) {
 // ignored so one person cannot inflate a business's share total.
 const SHARE_DAILY_CAP = 5;
 
+// Taps on a listing's contact buttons. The app sends a short kind; each one
+// is counted under its own daily metric, once per account, listing and UTC day.
+const TAP_METRICS = {
+  directions: 'directionsTaps',
+  phone: 'phoneTaps',
+  website: 'websiteTaps',
+  booking: 'bookingTaps',
+  whatsapp: 'whatsappTaps',
+  instagram: 'instagramTaps',
+};
+
+// The daily metric for a tap kind, or null for anything unknown.
+function tapMetric(kind) {
+  return typeof kind === 'string' && Object.hasOwn(TAP_METRICS, kind)
+    ? TAP_METRICS[kind]
+    : null;
+}
+
 // Firestore document IDs cannot contain '/', cannot be '.' or '..', and cannot
 // match the reserved __name__ pattern.
 function isValidListingId(id) {
@@ -56,6 +74,8 @@ function planShare({ dailyCount, sharerSeen, cap = SHARE_DAILY_CAP }) {
 
 module.exports = {
   SHARE_DAILY_CAP,
+  TAP_METRICS,
+  tapMetric,
   isValidListingId,
   planShare,
   utcDay,

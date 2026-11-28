@@ -59,6 +59,11 @@ class Listing {
   final String website;
   final String bookingUrl;
   final String phone;
+
+  /// Optional contact buttons: WhatsApp number (digits with country code)
+  /// and Instagram handle (no "@"). Empty when not supplied.
+  final String whatsapp;
+  final String instagram;
   final String hours;
   final String schedule;
   final String imageUrl;
@@ -135,6 +140,8 @@ class Listing {
     this.website = '',
     this.bookingUrl = '',
     this.phone = '',
+    this.whatsapp = '',
+    this.instagram = '',
     this.hours = '',
     this.schedule = '',
     required this.imageUrl,
@@ -230,6 +237,8 @@ class Listing {
       website: value('website'),
       bookingUrl: value('bookingUrl'),
       phone: value('phone'),
+      whatsapp: value('whatsapp'),
+      instagram: value('instagram'),
       hours: value('hours'),
       schedule: value('schedule'),
       imageUrl: value('imageUrl'),

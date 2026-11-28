@@ -22,3 +22,11 @@ again never overwrites edits (existing ids are skipped).
 ## Later
 A business that owns one of these places can claim it (link the place to the
 claimable business so its listing moves under their account). Not built yet.
+
+## Contact buttons and stats
+- Optional WhatsApp number and Instagram handle per listing (business form and
+  admin place form). Shown in a "Social" block with each logo.
+- Taps on directions, phone, website, booking, WhatsApp and Instagram are counted
+  for business listings (once per person, button and day) by the
+  `recordListingTap` function and shown under Performance. Admin-added places
+  have no business, so they have no stats.

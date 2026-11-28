@@ -129,6 +129,20 @@ class FirebaseEngagementService {
     }
   }
 
+  /// Counts a tap on a contact button ('directions', 'phone', 'website',
+  /// 'booking', 'whatsapp' or 'instagram'). Never throws: a failed count must
+  /// not get in the way of opening the link.
+  Future<void> recordTap(String listingId, String kind) async {
+    try {
+      final callable = _functions.httpsCallable('recordListingTap');
+      await callable.call({'listingId': listingId, 'kind': kind});
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[DiscoverEase analytics] Tap callable failed: $error');
+      }
+    }
+  }
+
   Future<bool> analyticsAvailable() async {
     try {
       final response = await _functions

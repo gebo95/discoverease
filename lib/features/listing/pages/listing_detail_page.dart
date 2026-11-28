@@ -24,6 +24,8 @@ import '../../../shared/theme/de_radius.dart';
 import '../../../shared/theme/de_spacing.dart';
 import '../../../shared/utils/directions.dart';
 import '../../../shared/utils/web_link.dart';
+import '../widgets/listing_social_section.dart';
+import '../widgets/photo_viewer_page.dart';
 
 class ListingDetailPage extends StatefulWidget {
   final Listing listing;
@@ -254,6 +256,16 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 ],
                 const SizedBox(height: 12),
                 _KnowBeforeYouGo(listing: listing),
+                if (hasSocialLinks(listing)) ...[
+                  const SizedBox(height: 12),
+                  _CardContainer(
+                    child: ListingSocialSection(
+                      listing: listing,
+                      onOpen: (uri, kind) =>
+                          _openTracked(context, listing, kind, uri),
+                    ),
+                  ),
+                ],
                 if (listing.reviews.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   DETravelerTipsSection(
@@ -642,7 +654,14 @@ class _HeroGalleryState extends State<_HeroGallery> {
                 },
               );
 
-              return image;
+              return GestureDetector(
+                onTap: () => PhotoViewerPage.open(
+                  context,
+                  images: images,
+                  initialIndex: index,
+                ),
+                child: image,
+              );
             },
           ),
 
@@ -798,7 +817,9 @@ class _KnowBeforeYouGo extends StatelessWidget {
           value: listing.address.trim().isNotEmpty
               ? listing.address.trim()
               : 'Open in maps',
-          onTap: directions == null ? null : () => _openLink(context, directions),
+          onTap: directions == null
+              ? null
+              : () => _openTracked(context, listing, 'directions', directions),
         ),
       (icon: Icons.category_outlined, label: 'Type', value: listing.subcategory, onTap: null),
       (icon: Icons.payments_outlined, label: 'Price', value: listing.price, onTap: null),
@@ -813,21 +834,26 @@ class _KnowBeforeYouGo extends StatelessWidget {
           value: listing.phone.trim(),
           onTap: phoneDigits.isEmpty
               ? null
-              : () => _openLink(context, Uri(scheme: 'tel', path: phoneDigits)),
+              : () => _openTracked(
+                  context,
+                  listing,
+                  'phone',
+                  Uri(scheme: 'tel', path: phoneDigits),
+                ),
         ),
       if (website != null)
         (
           icon: Icons.language_outlined,
           label: 'Website',
           value: listing.website.trim(),
-          onTap: () => _openLink(context, website),
+          onTap: () => _openTracked(context, listing, 'website', website),
         ),
       if (booking != null)
         (
           icon: Icons.confirmation_number_outlined,
           label: 'Booking',
           value: listing.bookingUrl.trim(),
-          onTap: () => _openLink(context, booking),
+          onTap: () => _openTracked(context, listing, 'booking', booking),
         ),
       if (listing.endsAt != null)
         (
@@ -860,6 +886,24 @@ class _KnowBeforeYouGo extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens [uri] and, for a business's listing, counts the tap for their stats.
+/// Counting never blocks or breaks opening the link.
+Future<void> _openTracked(
+  BuildContext context,
+  Listing listing,
+  String kind,
+  Uri uri,
+) {
+  if (listing.businessId != null && !listing.isUnavailable) {
+    try {
+      unawaited(context.read<FirebaseEngagementService>().recordTap(listing.id, kind));
+    } catch (_) {
+      // Stats are best effort.
+    }
+  }
+  return _openLink(context, uri);
 }
 
 Future<void> _openLink(BuildContext context, Uri uri) async {

@@ -50,6 +50,17 @@ void main() {
       );
     });
 
+    test('contact buttons must be valid when filled in', () {
+      AdminPlace withContact({String whatsapp = '', String instagram = ''}) =>
+          place().copyWith(whatsapp: whatsapp, instagram: instagram);
+      expect(withContact(whatsapp: '+1 242 555 1234', instagram: '@nassau.eats').problem(), isNull);
+      expect(withContact(whatsapp: 'call me').problem(), contains('WhatsApp'));
+      expect(withContact(instagram: 'has space').problem(), contains('Instagram'));
+      final json = withContact(whatsapp: '+1 242 555 1234', instagram: '@nassau.eats').toCatalogJson();
+      expect(json['whatsapp'], '12425551234');
+      expect(json['instagram'], 'nassau.eats');
+    });
+
     test('the map pin needs both numbers and sensible values', () {
       expect(place(latitude: 25.0).problem(), isNotNull);
       expect(place(latitude: 95, longitude: 10).problem(), isNotNull);

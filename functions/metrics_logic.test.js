@@ -6,6 +6,8 @@ const {
   digest,
   transitionDelta,
   publishedBusinessId,
+  tapMetric,
+  TAP_METRICS,
 } = require('./metrics_logic');
 
 test('daily metric bucket uses UTC calendar day', () => {
@@ -91,4 +93,17 @@ test('shares stop counting once the daily cap is reached', () => {
     newSharer: false,
   });
   assert.equal(planShare({ dailyCount: SHARE_DAILY_CAP - 1, sharerSeen: true }).record, true);
+});
+
+test('tap kinds map to their own daily metric and unknown kinds are refused', () => {
+  assert.equal(tapMetric('whatsapp'), 'whatsappTaps');
+  assert.equal(tapMetric('instagram'), 'instagramTaps');
+  assert.equal(tapMetric('phone'), 'phoneTaps');
+  assert.equal(tapMetric('directions'), 'directionsTaps');
+  assert.equal(tapMetric('website'), 'websiteTaps');
+  assert.equal(tapMetric('booking'), 'bookingTaps');
+  for (const bad of ['views', 'saves', '', 'toString', '__proto__', 'constructor', null, undefined, 5, {}]) {
+    assert.equal(tapMetric(bad), null, String(bad));
+  }
+  assert.equal(new Set(Object.values(TAP_METRICS)).size, Object.keys(TAP_METRICS).length);
 });

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+import '../shared/utils/contact_links.dart';
 import '../shared/utils/web_link.dart';
 import '../models/business_profile.dart';
 
@@ -210,6 +211,8 @@ class FirebaseBusinessService {
     double? latitude,
     double? longitude,
     String highlight = '',
+    String whatsapp = '',
+    String instagram = '',
     String? id,
   }) async {
     final reference = _business(uid)
@@ -240,6 +243,8 @@ class FirebaseBusinessService {
       latitude: latitude,
       longitude: longitude,
       highlight: highlight.trim(),
+      whatsapp: normalizeWhatsapp(whatsapp),
+      instagram: normalizeInstagram(instagram),
     );
     await reference.set({
       ...experience.toJson(),
@@ -331,6 +336,8 @@ class FirebaseBusinessService {
         'latitude': experience.latitude ?? FieldValue.delete(),
         'longitude': experience.longitude ?? FieldValue.delete(),
         'highlight': experience.highlight.trim(),
+        'whatsapp': normalizeWhatsapp(experience.whatsapp),
+        'instagram': normalizeInstagram(experience.instagram),
         'updatedAt': FieldValue.serverTimestamp(),
         if (resubmitting) ...{
           'status': 'pending_review',

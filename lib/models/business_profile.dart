@@ -1,3 +1,4 @@
+import '../shared/utils/contact_links.dart';
 import '../shared/utils/photo_files.dart';
 import '../shared/utils/web_link.dart';
 
@@ -79,6 +80,8 @@ class BusinessExperience {
     this.latitude,
     this.longitude,
     this.highlight = '',
+    this.whatsapp = '',
+    this.instagram = '',
   });
 
   final String id;
@@ -108,6 +111,11 @@ class BusinessExperience {
 
   /// Optional highlight tag shown on the card (see [highlightOptions]).
   final String highlight;
+
+  /// Optional contact buttons: a WhatsApp number (digits with country code)
+  /// and an Instagram handle (no "@"). See contact_links.dart.
+  final String whatsapp;
+  final String instagram;
 
   /// 'live', 'hidden' (owner paused it) or 'ended' (its end date passed).
   /// Only meaningful once the experience is published; changed by a Cloud
@@ -182,6 +190,8 @@ class BusinessExperience {
     'latitude': ?latitude,
     'longitude': ?longitude,
     'highlight': highlight,
+    'whatsapp': whatsapp,
+    'instagram': instagram,
   };
 
   factory BusinessExperience.fromJson(Map<String, Object?> json) {
@@ -225,6 +235,8 @@ class BusinessExperience {
       latitude: _coordinate(json['latitude'], 90),
       longitude: _coordinate(json['longitude'], 180),
       highlight: json['highlight'] as String? ?? '',
+      whatsapp: json['whatsapp'] as String? ?? '',
+      instagram: json['instagram'] as String? ?? '',
     );
   }
 }
@@ -301,6 +313,8 @@ class ExperienceRevision {
     this.latitude,
     this.longitude,
     this.highlight = '',
+    this.whatsapp = '',
+    this.instagram = '',
   });
 
   factory ExperienceRevision.fromExperience(BusinessExperience experience) =>
@@ -327,6 +341,8 @@ class ExperienceRevision {
         latitude: experience.latitude,
         longitude: experience.longitude,
         highlight: experience.highlight,
+        whatsapp: experience.whatsapp,
+        instagram: experience.instagram,
       );
 
   factory ExperienceRevision.fromJson(Map<String, Object?> json) {
@@ -354,6 +370,8 @@ class ExperienceRevision {
       latitude: _coordinate(json['latitude'], 90),
       longitude: _coordinate(json['longitude'], 180),
       highlight: text('highlight'),
+      whatsapp: text('whatsapp'),
+      instagram: text('instagram'),
     );
   }
 
@@ -382,6 +400,8 @@ class ExperienceRevision {
   final double? latitude;
   final double? longitude;
   final String highlight;
+  final String whatsapp;
+  final String instagram;
 
   Map<String, Object?> toJson() => {
     'title': title,
@@ -406,6 +426,8 @@ class ExperienceRevision {
     'latitude': ?latitude,
     'longitude': ?longitude,
     'highlight': highlight,
+    'whatsapp': whatsapp,
+    'instagram': instagram,
   };
 
   /// Trimmed text with web links in their stored form, so comparing and
@@ -433,6 +455,8 @@ class ExperienceRevision {
     latitude: latitude,
     longitude: longitude,
     highlight: highlight.trim(),
+    whatsapp: normalizeWhatsapp(whatsapp),
+    instagram: normalizeInstagram(instagram),
   );
 
   /// What this revision would change on [live], in a form a reviewer can read.
@@ -461,6 +485,8 @@ class ExperienceRevision {
     compare('Hours', current.hours, proposed.hours);
     compare('Schedule', current.schedule, proposed.schedule);
     compare('Highlight', current.highlight, proposed.highlight);
+    compare('WhatsApp', current.whatsapp, proposed.whatsapp);
+    compare('Instagram', current.instagram, proposed.instagram);
     compare('Map pin', pinText(current.latitude, current.longitude),
         pinText(proposed.latitude, proposed.longitude));
     compare("Why you'll love it", current.whyYoullLoveIt, proposed.whyYoullLoveIt);

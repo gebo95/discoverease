@@ -34,10 +34,12 @@ const {
 } = require('./plans_logic');
 const {
   SHARE_DAILY_CAP,
+  TAP_METRICS,
   digest,
   isValidListingId,
   planShare,
   publishedBusinessId,
+  tapMetric,
   transitionDelta,
   utcDay,
 } = require('./metrics_logic');
@@ -45,7 +47,10 @@ const {
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 const db = getFirestore();
-const counterNames = ['views', 'likes', 'shares', 'saves'];
+const counterNames = [
+  'views', 'likes', 'shares', 'saves',
+  ...Object.values(TAP_METRICS),
+];
 
 function requireUid(request) {
   if (!request.auth?.uid) {
@@ -226,6 +231,17 @@ exports.recordListingView = onCall(
 exports.recordListingShare = onCall(
   { cors: true, invoker: 'public', enforceAppCheck: true },
   (request) => recordCallableActivity(request, 'shares'),
+);
+
+// A tap on a contact button (directions, phone, website, booking, WhatsApp,
+// Instagram). Counted once per account, listing, button and UTC day.
+exports.recordListingTap = onCall(
+  { cors: true, invoker: 'public', enforceAppCheck: true },
+  (request) => {
+    const metric = tapMetric(request.data?.kind);
+    if (!metric) throw new HttpsError('invalid-argument', 'Unknown button.');
+    return recordCallableActivity(request, metric);
+  },
 );
 
 exports.checkBusinessAnalyticsReady = onCall(

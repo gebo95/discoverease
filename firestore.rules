@@ -34,6 +34,10 @@ service cloud.firestore {
         && (!('schedule' in data) || (data.schedule is string && data.schedule.size() <= 300))
         && (!('website' in data) || validWebLink(data.website))
         && (!('bookingUrl' in data) || validWebLink(data.bookingUrl))
+        && (!('whatsapp' in data)
+          || (data.whatsapp is string && (data.whatsapp == '' || data.whatsapp.matches('[1-9][0-9]{6,14}'))))
+        && (!('instagram' in data)
+          || (data.instagram is string && (data.instagram == '' || data.instagram.matches('[A-Za-z0-9._]{1,30}'))))
         && (!('photos' in data) || (data.photos is list && data.photos.size() <= 5))
         && (!('whyYoullLoveIt' in data)
           || (data.whyYoullLoveIt is string && data.whyYoullLoveIt.size() <= 600))
@@ -54,7 +58,7 @@ service cloud.firestore {
         && rev.keys().hasOnly([
           'title', 'description', 'category', 'subcategory', 'destinationId',
           'destination', 'location', 'price', 'imageUrl', 'address', 'website',
-          'bookingUrl', 'phone', 'hours', 'schedule', 'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight'
+          'bookingUrl', 'phone', 'hours', 'schedule', 'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight', 'whatsapp', 'instagram'
         ])
         && rev.keys().hasAll([
           'title', 'description', 'category', 'subcategory', 'destinationId',
@@ -226,7 +230,7 @@ service cloud.firestore {
               'subcategory', 'destinationId', 'destination', 'location',
               'price', 'imageUrl', 'status', 'createdAt', 'updatedAt',
               'address', 'website', 'bookingUrl', 'phone', 'hours', 'schedule',
-              'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight'
+              'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight', 'whatsapp', 'instagram'
             ])
             && validExperienceDetails(request.resource.data));
         allow update: if isAdmin()
@@ -242,7 +246,7 @@ service cloud.firestore {
               'pendingRevision', 'revisionStatus', 'revisionNote',
               'revisionSubmittedAt',
               'availability', 'availabilityMessage', 'availabilityChangedAt',
-              'endsAt', 'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight'
+              'endsAt', 'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight', 'whatsapp', 'instagram'
             ])
             && validExperienceDetails(request.resource.data)
             && (
@@ -254,7 +258,7 @@ service cloud.firestore {
                     'destinationId', 'destination', 'location', 'price',
                     'imageUrl', 'updatedAt',
                     'address', 'website', 'bookingUrl', 'phone', 'hours', 'schedule',
-                    'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight'
+                    'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight', 'whatsapp', 'instagram'
                   ]))
               || (resource.data.status == 'rejected'
                 && request.resource.data.status == 'pending_review'
@@ -268,7 +272,7 @@ service cloud.firestore {
                     'imageUrl', 'updatedAt', 'status', 'reviewNote',
                     'reviewedAt', 'reviewedBy',
                     'address', 'website', 'bookingUrl', 'phone', 'hours', 'schedule',
-                    'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight'
+                    'photos', 'whyYoullLoveIt', 'perfectFor', 'features', 'latitude', 'longitude', 'highlight', 'whatsapp', 'instagram'
                   ]))
               // Live experiences are never edited directly. The owner can only
               // propose a revision (or withdraw one); an admin applies it.

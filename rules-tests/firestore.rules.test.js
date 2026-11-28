@@ -759,6 +759,40 @@ test('a new submission can include a highlight tag', async () => {
   );
 });
 
+// ------------------------------------------------------ WhatsApp and Instagram
+
+test('an owner can propose a WhatsApp number and Instagram handle, but only valid ones', async () => {
+  await seedLiveExperience();
+  const ref = liveRef(asUser('biz-1'));
+  await assertSucceeds(
+    updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: '12425551234', instagram: 'nassau.eats' }))),
+  );
+  await assertSucceeds(updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: '', instagram: '' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: '+1 242 555 1234' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: '0123456789' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: '123' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ whatsapp: 12425551234 }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ instagram: '@nassau' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ instagram: 'javascript:alert(1)' }))));
+  await assertFails(updateDoc(ref, submitRevisionFields(revisionFor({ instagram: 'a'.repeat(31) }))));
+});
+
+test('a new submission can include contact buttons', async () => {
+  await seed(async (db) => setDoc(doc(db, 'businesses/biz-1'), businessDoc('biz-1')));
+  await assertSucceeds(
+    setDoc(
+      doc(asUser('biz-1'), 'businesses/biz-1/experiences/exp-8'),
+      experienceDoc('exp-8', { whatsapp: '12425551234', instagram: 'nassau.eats' }),
+    ),
+  );
+  await assertFails(
+    setDoc(
+      doc(asUser('biz-1'), 'businesses/biz-1/experiences/exp-9'),
+      experienceDoc('exp-9', { whatsapp: 'call me' }),
+    ),
+  );
+});
+
 // ------------------------------------------------------ plans and Featured
 
 test('an owner can read their own plan but nobody can write it', async () => {

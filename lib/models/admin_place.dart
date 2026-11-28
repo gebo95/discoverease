@@ -1,3 +1,4 @@
+import '../shared/utils/contact_links.dart';
 import 'experience_options.dart';
 
 const List<String> placeCategories = [
@@ -25,6 +26,8 @@ class AdminPlace {
     this.location = '',
     this.address = '',
     this.phone = '',
+    this.whatsapp = '',
+    this.instagram = '',
     this.website = '',
     this.hours = '',
     this.price = '',
@@ -50,6 +53,8 @@ class AdminPlace {
   final String location;
   final String address;
   final String phone;
+  final String whatsapp;
+  final String instagram;
   final String website;
   final String hours;
   final String price;
@@ -74,6 +79,12 @@ class AdminPlace {
     if (!placeCategories.contains(category)) return 'Pick a category.';
     if (destinationId.isEmpty) return 'Pick a destination.';
     if (description.length > descriptionMax) return 'The description is too long.';
+    if (whatsapp.trim().isNotEmpty && !isValidWhatsapp(whatsapp)) {
+      return 'Enter the WhatsApp number with its country code, for example +1 242 555 1234.';
+    }
+    if (instagram.trim().isNotEmpty && !isValidInstagram(instagram)) {
+      return 'Enter an Instagram handle like @yourplace, or a profile link.';
+    }
     if (latitude != null && latitude!.abs() > 90) return 'Latitude must be between -90 and 90.';
     if (longitude != null && longitude!.abs() > 180) return 'Longitude must be between -180 and 180.';
     if ((latitude == null) != (longitude == null)) {
@@ -96,6 +107,8 @@ class AdminPlace {
     String? location,
     String? address,
     String? phone,
+    String? whatsapp,
+    String? instagram,
     String? website,
     String? hours,
     String? price,
@@ -119,6 +132,8 @@ class AdminPlace {
     location: location ?? this.location,
     address: address ?? this.address,
     phone: phone ?? this.phone,
+    whatsapp: whatsapp ?? this.whatsapp,
+    instagram: instagram ?? this.instagram,
     website: website ?? this.website,
     hours: hours ?? this.hours,
     price: price ?? this.price,
@@ -152,6 +167,8 @@ class AdminPlace {
     'website': website.trim(),
     'bookingUrl': '',
     'phone': phone.trim(),
+    'whatsapp': normalizeWhatsapp(whatsapp),
+    'instagram': normalizeInstagram(instagram),
     'hours': hours.trim(),
     'schedule': '',
     'imageUrl': imageUrl,
@@ -188,6 +205,8 @@ class AdminPlace {
       location: text('location'),
       address: text('address'),
       phone: text('phone'),
+      whatsapp: text('whatsapp'),
+      instagram: text('instagram'),
       website: text('website'),
       hours: text('hours'),
       price: text('price'),
