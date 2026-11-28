@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/listing.dart';
 import '../../repositories/saved_repository.dart';
+import '../../services/app_telemetry.dart';
 import '../components/feedback/de_toast.dart';
 
 /// Saves a listing, or removes it if it is already saved, and says so. Does
@@ -16,6 +17,10 @@ void toggleSavedListing(BuildContext context, Listing listing) {
   } else {
     repository.save(listingId: listing.id, destination: listing.destination);
   }
+  AppTelemetry.logEvent(saved ? 'unsave_listing' : 'save_listing', {
+    'category': listing.category,
+    'destination': listing.destination,
+  });
   showDEToast(
     context,
     title: saved ? 'Removed from saved' : 'Saved for later',

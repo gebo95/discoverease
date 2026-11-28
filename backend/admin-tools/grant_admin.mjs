@@ -7,8 +7,10 @@ if (!uid || extraArgs.length > 0 || uid.length < 10) {
   process.exit(2);
 }
 
+// Dev by default. For production, set FIREBASE_PROJECT_ID=discoverease-prod.
+const allowedProjects = ['discoverease-dev', 'discoverease-prod'];
 const projectId = process.env.FIREBASE_PROJECT_ID ?? 'discoverease-dev';
-if (projectId !== 'discoverease-dev') {
+if (!allowedProjects.includes(projectId)) {
   console.error(`Refusing unexpected project: ${projectId}`);
   process.exit(2);
 }

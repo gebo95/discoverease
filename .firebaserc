@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "discoverease-dev"
+    "default": "discoverease-dev",
+    "dev": "discoverease-dev",
+    "prod": "discoverease-prod"
   }
 }

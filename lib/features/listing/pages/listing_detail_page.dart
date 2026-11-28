@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../services/app_telemetry.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,6 +45,11 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     super.initState();
     final isSignedIn = FirebaseAuth.instance.currentUser != null;
     final isBusinessListing = listing.businessId != null;
+    AppTelemetry.logEvent('open_listing', {
+      'category': listing.category,
+      'destination': listing.destination,
+      'source': isBusinessListing ? 'business' : 'admin',
+    });
     if (kDebugMode) {
       debugPrint(
         '[DiscoverEase analytics] Detail opened: '
@@ -896,6 +902,7 @@ Future<void> _openTracked(
   String kind,
   Uri uri,
 ) {
+  AppTelemetry.logEvent('contact_tap', {'kind': kind});
   if (listing.businessId != null && !listing.isUnavailable) {
     try {
       unawaited(context.read<FirebaseEngagementService>().recordTap(listing.id, kind));

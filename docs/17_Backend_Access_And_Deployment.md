@@ -38,7 +38,8 @@ Storage rules are not covered yet; add tests when photo uploads are built.
    console.
 2. From `backend/admin-tools`, run `npm run grant-admin -- <UID>` using your own
    Application Default Credentials (`gcloud auth application-default login`).
-   The script refuses any project other than `discoverease-dev`.
+   The script uses `discoverease-dev` unless you set
+   `FIREBASE_PROJECT_ID=discoverease-prod` (and refuses any other project).
 3. The person signs out and back in so the new claim reaches their ID token.
 
 Rules read the `admin` claim only; the client never grants it.

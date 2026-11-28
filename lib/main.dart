@@ -12,7 +12,8 @@ import 'repositories/trip_repository.dart';
 import 'repositories/pulse_repository.dart';
 import 'app.dart';
 import 'repositories/destination_repository.dart';
-import 'firebase_options_dev.dart';
+import 'environment.dart';
+import 'services/app_telemetry.dart';
 import 'services/experience_photo_service.dart';
 import 'services/firebase_account_service.dart';
 import 'services/firebase_user_data_store.dart';
@@ -30,10 +31,10 @@ import 'services/firebase_engagement_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: firebaseOptions);
   await _activateAppCheck();
+  // Crash reports and usage events only from production release builds.
+  await AppTelemetry.init(enabled: isProduction && !kDebugMode);
   runApp(
     MultiProvider(
       providers: [

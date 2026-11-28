@@ -30,8 +30,13 @@ Future<void> pump(WidgetTester tester, Listing l, void Function(Uri, String) onO
       ),
     );
 
-Finder _faIcon(FaIconData icon) =>
-    find.byWidgetPredicate((widget) => widget is FaIcon && identical(widget.icon, icon));
+// Compared by glyph code: the package's icon objects are not guaranteed to be
+// the same instance.
+Finder _faIcon(FaIconData icon) => find.byWidgetPredicate(
+  (widget) =>
+      widget is FaIcon &&
+      (widget.icon as dynamic)?.codePoint == (icon as dynamic).codePoint,
+);
 
 void main() {
   testWidgets('shows each social with its own logo and reports taps', (tester) async {

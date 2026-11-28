@@ -49,6 +49,8 @@ dependencies:
   geolocator: ^14.1.2
   http: ^1.6.0
   font_awesome_flutter: ^11.0.0
+  firebase_crashlytics: ^6.1.0
+  firebase_analytics: ^13.1.0
 
 dev_dependencies:
   flutter_test:
