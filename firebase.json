@@ -1,15 +1,1 @@
-{
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default"
-    }
-  ],
-  "firestore": {
-    "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
-  },
-  "storage": {
-    "rules": "storage.rules"
-  }
-}
+{"functions":[{"source":"functions","codebase":"default"}],"firestore":{"rules":"firestore.rules","indexes":"firestore.indexes.json"},"storage":{"rules":"storage.rules"},"flutter":{"platforms":{"android":{"default":{"projectId":"discoverease-prod","appId":"1:477273759337:android:aa5cab70c2b6c80fff8cf8","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"discoverease-prod","appId":"1:477273759337:ios:d4bb3d8442d9c798ff8cf8","uploadDebugSymbols":true,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options_prod.dart":{"projectId":"discoverease-prod","configurations":{"android":"1:477273759337:android:aa5cab70c2b6c80fff8cf8","ios":"1:477273759337:ios:d4bb3d8442d9c798ff8cf8","web":"1:477273759337:web:e97e6752014652e6ff8cf8"}}}}}}

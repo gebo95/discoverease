@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "477273759337",
+    "project_id": "discoverease-prod",
+    "storage_bucket": "discoverease-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477273759337:android:aa5cab70c2b6c80fff8cf8",
+        "android_client_info": {
+          "package_name": "com.discoverease.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuBbgAWrM20PwtrucMpSp6BGlKU3-qs38"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
